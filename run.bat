@@ -33,12 +33,11 @@ if errorlevel 1 (
 echo.
 echo [3/3] Starting miniAI 5.0...
 echo.
-echo Starting Flask server on http://127.0.0.1:5000
-echo Open your browser and navigate to http://127.0.0.1:5000
+echo Starting miniAI desktop app
 echo.
-echo Press CTRL+C to stop the server
+echo Press CTRL+C to stop the application
 echo.
 
-python main.py
+python main.py --desktop
 
 pause

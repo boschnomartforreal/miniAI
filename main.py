@@ -7,6 +7,10 @@ import re
 import urllib.request
 import urllib.parse
 import json
+import threading
+import time
+import requests
+from pathlib import Path
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
@@ -16,6 +20,8 @@ from flask_cors import CORS
 MODEL_NAME    = "miniAI"
 MODEL_VERSION = "5.0-CoT"
 MODEL_ID      = f"{MODEL_NAME} {MODEL_VERSION}"
+BASE_DIR      = Path(__file__).resolve().parent
+SERVER_PORT   = 5000
 
 def print_banner():
     print("=" * 60)
@@ -435,7 +441,8 @@ trained_model = None
 def index():
     """Serve the main HTML page"""
     try:
-        with open("index.html", "r", encoding="utf-8") as f:
+        html_path = BASE_DIR / "index.html"
+        with open(html_path, "r", encoding="utf-8") as f:
             return f.read(), 200, {"Content-Type": "text/html"}
     except FileNotFoundError:
         return jsonify({"error": "index.html not found"}), 404
@@ -463,6 +470,41 @@ def identify():
         return jsonify({"identity": trained_model.identify()})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+def wait_for_backend(port=SERVER_PORT, timeout=10.0):
+    url = f"http://127.0.0.1:{port}/identify"
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            resp = requests.get(url, timeout=1.0)
+            if resp.ok:
+                return True
+        except Exception:
+            pass
+        time.sleep(0.2)
+    return False
+
+
+def run_flask_server():
+    app.run(host="127.0.0.1", port=SERVER_PORT, debug=False, use_reloader=False)
+
+
+def launch_desktop_window():
+    try:
+        import webview
+    except ImportError:
+        raise RuntimeError(
+            "pywebview is required for desktop mode. Install with: pip install pywebview"
+        )
+
+    server_thread = threading.Thread(target=run_flask_server, daemon=True)
+    server_thread.start()
+    if not wait_for_backend():
+        print("WARNING: Backend did not become ready in time. The desktop window may load slowly.")
+
+    webview.create_window("miniAI 5.0", f"http://127.0.0.1:{SERVER_PORT}", width=900, height=760)
+    webview.start()
 
 
 # ─────────────────────────────────────────────
@@ -498,7 +540,16 @@ def load_model(model, path=MODEL_PATH):
 # ─────────────────────────────────────────────
 
 def main():
-    global trained_model
+    global trained_model, SERVER_PORT
+
+    import argparse
+
+    parser = argparse.ArgumentParser(description="miniAI 5.0 desktop/web application")
+    parser.add_argument("--desktop", action="store_true", help="Open the app in a native desktop window")
+    parser.add_argument("--port", type=int, default=5000, help="Port for the local web server")
+    args = parser.parse_args()
+
+    SERVER_PORT = args.port
     
     trained_model = MiniAI(
         vocab_size=VOCAB_SIZE,
@@ -519,13 +570,19 @@ def main():
     else:
         print(f"[{MODEL_ID}] Using cached model.\n")
 
-    print(f"[{MODEL_ID}] API starting on http://127.0.0.1:5000\n")
+    print(f"[{MODEL_ID}] API starting on http://127.0.0.1:{SERVER_PORT}\n")
     print("=" * 60)
-    print("  Open your browser: http://127.0.0.1:5000")
+    if args.desktop:
+        print("  Launching native desktop window...")
+    else:
+        print(f"  Open your browser: http://127.0.0.1:{SERVER_PORT}")
     print("=" * 60)
     print()
-    
-    app.run(host="127.0.0.1", port=5000, debug=False)
+
+    if args.desktop:
+        launch_desktop_window()
+    else:
+        run_flask_server()
 
 if __name__ == "__main__":
     main()

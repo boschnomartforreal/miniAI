@@ -15,6 +15,7 @@ a = Analysis(
         'googlesearch',
         'requests',
         'bs4',
+        'webview',
     ],
     hookspath=[],
     hooksconfig={},

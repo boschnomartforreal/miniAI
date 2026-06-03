@@ -14,6 +14,7 @@ setup(
         "googlesearch-python>=1.2.3",
         "requests>=2.31.0",
         "beautifulsoup4>=4.12.0",
+        "pywebview>=3.6",
     ],
     entry_points={
         "console_scripts": [

@@ -33,12 +33,11 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host ""
 Write-Host "[3/3] Starting miniAI 5.0..." -ForegroundColor Green
 Write-Host ""
-Write-Host "Starting Flask server on http://127.0.0.1:5000" -ForegroundColor Green
-Write-Host "Open your browser and navigate to http://127.0.0.1:5000" -ForegroundColor Green
+Write-Host "Launching miniAI desktop app" -ForegroundColor Green
 Write-Host ""
-Write-Host "Press CTRL+C to stop the server" -ForegroundColor Yellow
+Write-Host "Press CTRL+C to stop the application" -ForegroundColor Yellow
 Write-Host ""
 
-python main.py
+python main.py --desktop
 
 Read-Host "Press Enter to exit"

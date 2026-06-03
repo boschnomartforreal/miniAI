@@ -5,3 +5,4 @@ numpy
 googlesearch-python
 requests
 beautifulsoup4
+pywebview

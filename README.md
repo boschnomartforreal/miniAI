@@ -19,7 +19,7 @@ chmod +x run.sh
 Or manually:
 ```bash
 pip install -r requirements.txt
-python main.py
+python main.py --desktop
 ```
 
 ## ✨ Features
