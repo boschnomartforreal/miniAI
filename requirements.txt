@@ -1,0 +1,7 @@
+torch
+flask
+flask-cors
+numpy
+googlesearch-python
+requests
+beautifulsoup4
